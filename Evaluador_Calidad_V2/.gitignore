@@ -1,0 +1,7 @@
+backend/modelos/
+__pycache__/
+.pytest_cache/
+*.tmp
+.env
+build/
+*.egg-info/

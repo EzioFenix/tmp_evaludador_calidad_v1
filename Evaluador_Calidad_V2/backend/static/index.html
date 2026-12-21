@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evaluador de calidad de escaneos</title>
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header>
+  <h1>Evaluador de calidad de escaneos</h1>
+  <p id="limites" class="suave"></p>
+</header>
+
+<main>
+  <label id="prueba" title="Muestra, en el detalle de cada página, las cajas del texto detectado, el texto que el OCR extrajo y el cálculo del puntaje">
+    <input id="depurar" type="checkbox" checked>
+    🧪 <strong>Modo prueba</strong>: ver las cajas del texto detectado y cómo se calcula el puntaje
+  </label>
+
+  <label id="zona" for="entrada" tabindex="0">
+    <strong>Suelta aquí tus archivos o carpetas</strong>
+    <span>PDF, DOCX, XLSX o imágenes (JPG, PNG, TIFF, WEBP, BMP) · o haz clic para elegirlos</span>
+    <input id="entrada" type="file" multiple hidden
+           accept=".pdf,.docx,.xlsx,.png,.jpg,.jpeg,.tif,.tiff,.webp,.bmp,.gif">
+  </label>
+
+  <section id="resumen" hidden>
+    <div class="barra"><div id="avance"></div></div>
+    <div class="fila">
+      <span id="conteo"></span>
+      <span class="filtros">
+        <button data-f="todos" class="activo">Todos</button>
+        <button data-f="reject">🔴 Ilegibles</button>
+        <button data-f="warning">🟡 Posible lectura</button>
+        <button data-f="ok">🟢 Legibles</button>
+        <button data-f="na">N/A</button>
+      </span>
+      <button id="csv">Exportar CSV</button>
+      <button id="limpiar">Limpiar</button>
+    </div>
+  </section>
+
+  <table id="tabla" hidden>
+    <thead><tr><th>Archivo</th><th>Págs.</th><th>Puntaje</th><th>Semáforo</th><th>Problemas</th><th></th></tr></thead>
+    <tbody></tbody>
+  </table>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # Arranca el evaluador en http://127.0.0.1:8001 (Ctrl+C para detenerlo).
 $backend = Join-Path $PSScriptRoot 'backend'
-$venvPython = Join-Path $backend '.venv\Scripts\python.exe'
+$venvPython = Join-Path (Split-Path $PSScriptRoot -Parent) '.venv\Scripts\python.exe'
 if (-not (Test-Path $venvPython)) {
     Write-Host 'Primero ejecuta .\setup.ps1' -ForegroundColor Red
     exit 1

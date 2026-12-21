@@ -1,6 +1,8 @@
 # Windows (PowerShell): crea el entorno e instala dependencias. Solo necesita Python 3.12 o superior.
 $backend = Join-Path $PSScriptRoot 'backend'
-$venvPython = Join-Path $backend '.venv\Scripts\python.exe'
+$raiz = Split-Path $PSScriptRoot -Parent   # un solo .venv para todas las versiones
+$venv = Join-Path $raiz '.venv'
+$venvPython = Join-Path $venv 'Scripts\python.exe'
 $prueba = 'import sys; sys.exit(sys.version_info < (3, 12))'
 
 function Test-Python($exe, $opciones) {
@@ -28,11 +30,11 @@ if (-not $python) {
 }
 
 Write-Host '[1/3] Creando entorno virtual...'
-Invoke-Paso $python ($opciones + @('-m', 'venv', (Join-Path $backend '.venv')))
+Invoke-Paso $python ($opciones + @('-m', 'venv', $venv))
 Invoke-Paso $venvPython @('-m', 'pip', 'install', '-q', '--upgrade', 'pip')
 
 Write-Host '[2/3] Instalando dependencias (un minuto aprox.)...'
-Invoke-Paso $venvPython @('-m', 'pip', 'install', '--require-hashes', '-r', (Join-Path $backend 'requirements.txt'))
+Invoke-Paso $venvPython @('-m', 'pip', 'install', '--require-hashes', '-r', (Join-Path $raiz 'requirements.txt'))
 
 Write-Host '[3/3] Comprobando la instalacion...'
 Push-Location $backend

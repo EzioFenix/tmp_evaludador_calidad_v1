@@ -9,7 +9,7 @@ Sube PDF, DOCX, XLSX o imágenes por la interfaz web y obtén un **puntaje de 0 
 | Instalar (una vez) | `./setup.sh` | `.\setup.ps1` |
 | Arrancar | `./run.sh` | `.\run.ps1` |
 
-Requiere Python 3.12+. Abre `http://127.0.0.1:8001`. Configuración opcional en `.env` (ver `.env.example`).
+Requiere Python 3.12+. El entorno `.venv` está en la raíz del repositorio y lo comparten todas las versiones. Abre `http://127.0.0.1:8001`. Configuración opcional en `.env` (ver `.env.example`).
 La interfaz permite arrastrar archivos o carpetas, ordena lo peor primero, filtra por estado y exporta un CSV con todas las submétricas (útil para calibrar).
 
 API: `POST /api/evaluar` (campo `archivo`; `?miniaturas=false` las omite), `GET /api/info`, `GET /api/salud`.
@@ -19,8 +19,8 @@ API: `POST /api/evaluar` (campo `archivo`; `?miniaturas=false` las omite), `GET 
 **Línea de comandos** (archivos o carpetas; una línea JSON por archivo):
 
 ```bash
-backend/.venv/bin/python backend/evaluar.py factura.pdf carpeta/
-# Windows: backend\.venv\Scripts\python backend\evaluar.py factura.pdf carpeta\
+../.venv/bin/python backend/evaluar.py factura.pdf carpeta/
+# Windows: ..\.venv\Scripts\python backend\evaluar.py factura.pdf carpeta\
 ```
 Código de salida: `0` sin rechazos, `1` hay algún `reject`, `2` algún archivo no se pudo leer (o no se indicó ninguno).
 
@@ -68,4 +68,4 @@ Las rampas y pesos se ajustaron con páginas **sintéticas** (`backend/tests/gen
 
 ## Pruebas
 
-`cd backend && .venv/bin/python -m pytest` (Windows: `.venv\Scripts\python -m pytest`).
+`cd backend && ../../.venv/bin/python -m pytest` (Windows: `..\..\.venv\Scripts\python -m pytest`).
