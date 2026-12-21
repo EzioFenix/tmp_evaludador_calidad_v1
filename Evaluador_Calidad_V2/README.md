@@ -9,7 +9,7 @@ Sube PDF, DOCX, XLSX o imágenes por la interfaz web y obtén un **puntaje de 0 
 | Instalar (una vez) | `./setup.sh` | `.\setup.ps1` |
 | Arrancar | `./run.sh` | `.\run.ps1` |
 
-Requiere Python 3.12+. El entorno `.venv` es **uno solo, en la raíz del repositorio**, compartido por todas las versiones (`../requirements.txt`). El setup descarga los modelos del OCR en `backend/modelos/` (necesita internet la primera vez). Abre `http://127.0.0.1:8001`. Configuración opcional en `.env` (ver `.env.example`).
+Requiere Python 3.12+. El entorno `.venv` es **uno solo, en la raíz del repositorio**, compartido por todas las versiones (`../requirements.txt`). Los modelos del OCR (6,6 MB) ya vienen incluidos en `backend/modelos/`; el setup sólo los descarga si faltan. Abre `http://127.0.0.1:8001`. Configuración opcional en `.env` (ver `.env.example`).
 La interfaz permite arrastrar archivos o carpetas, ordena lo peor primero, filtra por estado y exporta un CSV con todas las submétricas (útil para calibrar).
 
 API: `POST /api/evaluar` (campo `archivo`; `?miniaturas=false` las omite), `GET /api/info`, `GET /api/salud`.

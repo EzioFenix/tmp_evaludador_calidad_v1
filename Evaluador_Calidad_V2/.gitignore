@@ -1,4 +1,3 @@
-backend/modelos/
 __pycache__/
 .pytest_cache/
 *.tmp
