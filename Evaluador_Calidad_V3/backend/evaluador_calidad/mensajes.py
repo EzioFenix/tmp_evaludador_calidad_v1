@@ -1,6 +1,4 @@
 """Convierte los codigos de problema en una sola frase, sin lenguaje tecnico, con los dos que mas pesan."""
-import math
-
 from . import puntaje
 
 # codigo: (como se dice, nota de imagen de la que sale)
@@ -25,15 +23,9 @@ SOBRE_LA_LECTURA = ("UNREADABLE_TEXT", "PARTIAL_TEXT")
 
 
 def _costo(nota: str, hoja: dict) -> float:
-    """Puntos que ese defecto le quita a la hoja (aproximados)."""
-    notas, calculo = hoja["notas"], hoja["calculo"]
-    faltas = {k: -puntaje.PESOS.get(k, 0) * math.log(max(puntaje.PISO, x))
-              for k, x in notas.items() if x is not None and k != "lectura"}
-    total = sum(faltas.values())
-    if not total:
-        return 0.0
-    resta = calculo["puntos_que_resta_la_imagen"]
-    return (100 - calculo["puntaje"] if resta is None else resta) * faltas.get(nota, 0) / total
+    """Importancia de ese defecto: su peso por lo que le falta a la nota."""
+    x = hoja["notas"].get(nota)
+    return 0.0 if x is None else puntaje.PESOS.get(nota, 0) * (1.0 - x)
 
 
 def resumen(hoja: dict, estado: str) -> str:

@@ -43,7 +43,7 @@ def test_muy_borrosa_es_roja_y_dice_dos_cosas_sencillas():
 
 def test_reflejo():
     r = revisar(g.reflejo(BASE, radio=0.12))
-    assert r["semaforo"] == "amarillo" and "brillos" in r["texto"]
+    assert r["semaforo"] == "verde" and "brillos" in r["texto"]  # se lee: se avisa, pero pesa poco
 
 
 def test_nunca_mas_de_dos_cosas_ni_palabras_tecnicas():

@@ -38,4 +38,20 @@ Acepta PDF e imágenes. Word y Excel se rechazan porque no son escaneos.
 - Sin cajas, modo prueba, miniaturas, CSV ni procesos en paralelo.
 - El OCR lee hasta 18 líneas a 150 ppp (V2: 24 a 200).
 - Detecta hojas volteadas (90°, 180° y 270°).
-- La fórmula del puntaje y los pesos son los de V2. Escala configurable en `.env` (ver `.env.example`).
+- Fórmula propia (abajo). Escala configurable en `.env` (ver `.env.example`).
+
+## Cómo se calcula el puntaje
+
+| Qué se mide | Puntos |
+|---|---|
+| Seguridad del OCR en lo que extrajo (lo que no detectó no cuenta) | 65 |
+| Reflejos | 12 |
+| Nitidez | 10 |
+| Exposición | 8 |
+| Resolución | 1.5 |
+| Tinta y ruido | 1.5 |
+| Encuadre | 1 |
+| Inclinación | 1 |
+
+Si una medida no aplica (nitidez, reflejos y exposición en blanco y negro), sus puntos se reparten entre las
+otras de los 35. Con menos de 3 líneas de texto no hay OCR que valga y se califica sólo la imagen.

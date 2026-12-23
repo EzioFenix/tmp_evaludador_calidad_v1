@@ -3,16 +3,17 @@
 Cada nota es una rampa lineal entre un valor "malo" (0) y uno "bueno" (1). Los valores de
 RAMPAS son los puntos de partida; se ajustan con paginas etiquetadas (ver README).
 
-Escala de 1 a 100 %, un solo numero por pagina. Con OCR:
+Escala de 1 a 100 %, un solo numero por pagina. Con OCR es una suma de puntos:
 
-    puntaje = 100 x legibilidad x (1 - perdida_por_imagen)
+    puntaje = 65 x confianza + 35 x (suma ponderada de las demas notas)
 
-- legibilidad (0 a 1): que parte del texto se puede extraer (ver ocr.py). Es lo que manda: con
-  legibilidad 0.8 y una imagen perfecta el puntaje es 80; con 0.5, 50.
-- perdida_por_imagen: la calidad de la imagen (media geometrica ponderada de las demas notas)
-  resta hasta IMAGEN_PERDIDA_MAX (0.45). Una pagina que se lee perfecto nunca baja de 55 por la
-  imagen (amarillo: "posible lectura"), y una que no se lee nunca sube a verde por tenerla buena.
-Sin OCR (CALIDAD_OCR=0) no hay legibilidad y el puntaje es solo la media geometrica de la imagen.
+- confianza (0 a 1): que tan seguro esta el OCR de lo que extrajo, por la parte del contenido que
+  logro extraer (ver ocr.py): lo que no detecto no cuenta como seguro. Es lo que manda.
+- los otros 35 puntos se reparten segun PESOS: reflejos, nitidez, exposicion, resolucion, tinta,
+  encuadre e inclinacion.
+  Si una nota no aplica (p. ej. nitidez en blanco y negro), su parte pasa a las demas.
+Sin OCR (CALIDAD_OCR=0) o con menos de 3 lineas no hay confianza y el puntaje es solo la media
+geometrica de la imagen.
 
 Los ppp bajos NO rechazan si el texto se lee (LOW_DPI es solo un aviso); el tope por ppp
 (CALIDAD_DPI_MINIMO) solo se aplica cuando no hay lectura medida (sin OCR o con muy poco texto).
@@ -45,11 +46,12 @@ RAMPAS = {
     "ruido_fondo": (10.0, 3.0),    # sigma del fondo, niveles de gris
     "ruido_motas": (1500.0, 150.0),  # motas de 1-2 px por megapixel (escaneos bitonales)
 }
-# Importancia de cada nota de IMAGEN dentro de la calidad de imagen (CALIDAD_PESO_<NOMBRE>; 0 la ignora).
-PESOS = {"reflejos": 3.0, "nitidez": 2.0, "exposicion": 2.0, "resolucion": 0.5,
-         "encuadre": 0.5, "inclinacion": 0.5, "tinta": 0.5}
-# Cuanto puede restar la calidad de imagen a una pagina que se lee perfecto (CALIDAD_IMAGEN_PERDIDA_MAX).
-IMAGEN_PERDIDA_MAX = float(os.environ.get("CALIDAD_IMAGEN_PERDIDA_MAX", 0.45))
+# Parte del puntaje que decide la seguridad del OCR (CALIDAD_PESO_LECTURA); el resto es para PESOS.
+PESO_LECTURA = float(os.environ.get("CALIDAD_PESO_LECTURA", 0.65))
+# Reparto del resto (CALIDAD_PESO_<NOMBRE>; 0 la ignora). Con 0.65 y estos valores cada uno son
+# puntos de 100, porque suman 35.
+PESOS = {"reflejos": 12.0, "nitidez": 10.0, "exposicion": 8.0, "resolucion": 1.5,
+         "tinta": 1.5, "encuadre": 1.0, "inclinacion": 1.0}
 MINIMO = 1.0  # la escala va de 1 a 100
 # Legibilidad por debajo de la cual se dice que el texto no se lee (UNREADABLE_TEXT).
 LEGIBILIDAD_MINIMA = float(os.environ.get("CALIDAD_LEGIBILIDAD_MINIMA", 0.5))
@@ -125,29 +127,27 @@ def notas(v: dict, modo: str, digital: bool = False) -> dict[str, float | None]:
 
 
 def explicar(n: dict[str, float | None], dpi: float | None = None) -> dict:
-    """El calculo del puntaje paso a paso (lo que muestra el modo prueba)."""
-    usadas = {k: max(PISO, x) for k, x in n.items() if x is not None and PESOS.get(k, 0) > 0}
+    """El calculo del puntaje paso a paso."""
+    usadas = {k: x for k, x in n.items() if x is not None and PESOS.get(k, 0) > 0}
     peso = sum(PESOS[k] for k in usadas)
-    imagen = math.exp(sum(PESOS[k] * math.log(x) for k, x in usadas.items()) / peso) if peso else 1.0
-    legible = n.get("lectura")
-    if legible is None:
-        base, topes = imagen, TOPES
+    confianza = n.get("lectura")
+    tope, motivo, puntos_de = None, None, {}
+    if confianza is None:
+        total = 100.0 * (math.exp(sum(PESOS[k] * math.log(max(PISO, x)) for k, x in usadas.items()) / peso)
+                         if peso else 1.0)
+        for nombre, debajo, maximo in TOPES:
+            if n.get(nombre) is not None and n[nombre] <= debajo and (tope is None or maximo < tope):
+                tope, motivo = maximo, nombre
+        # Los ppp bajos solo topan el puntaje si no se pudo medir la lectura: si el texto se lee, se lee.
+        if dpi is not None and round(dpi) < DPI_MINIMO and (tope is None or TOPE_DPI < tope):
+            tope, motivo = TOPE_DPI, f"minimo de {DPI_MINIMO} ppp"
     else:
-        base = max(legible, 0.0) * (1.0 - IMAGEN_PERDIDA_MAX * (1.0 - imagen))
-        topes = []  # con la lectura medida no hay topes: lo dice la legibilidad (ver docstring)
-    tope, motivo = 100.0, None
-    for nombre, debajo, maximo in topes:
-        if n.get(nombre) is not None and n[nombre] <= debajo and maximo < tope:
-            tope, motivo = maximo, nombre
-    # Los ppp bajos solo topan el puntaje si no se pudo medir la lectura: si el texto se lee, se lee.
-    if legible is None and dpi is not None and round(dpi) < DPI_MINIMO and TOPE_DPI < tope:
-        tope, motivo = TOPE_DPI, f"minimo de {DPI_MINIMO} ppp"
-    sin_imagen = 100.0 * (legible if legible is not None else 1.0)
-    return {"legibilidad": legible, "calidad_imagen": round(imagen, 3),
-            "puntos_sin_imagen": round(sin_imagen, 1), "puntos_que_resta_la_imagen":
-            round(sin_imagen - 100.0 * base, 1) if legible is not None else None,
-            "tope": None if motivo is None else tope, "tope_por": motivo,
-            "puntaje": round(max(MINIMO, min(100.0 * base, tope)), 1)}
+        resto = 100.0 * (1.0 - PESO_LECTURA)
+        puntos_de = {k: resto * PESOS[k] / peso * x for k, x in usadas.items()} if peso else {}
+        total = 100.0 * PESO_LECTURA * confianza + (sum(puntos_de.values()) if peso else resto)
+    return {"confianza": confianza, "puntos_de_cada_nota": {k: round(x, 1) for k, x in puntos_de.items()},
+            "tope": tope, "tope_por": motivo,
+            "puntaje": round(max(MINIMO, min(total, 100.0 if tope is None else tope)), 1)}
 
 
 def puntaje(n: dict[str, float | None], dpi: float | None = None) -> float:
