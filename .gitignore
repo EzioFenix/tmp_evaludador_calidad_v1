@@ -1,1 +1,5 @@
 .venv/
+
+# Versiones anteriores: se quedan en disco, git ya no las sigue
+Evaluador_Calidad_V1/
+Evaluador_Calidad_V2/

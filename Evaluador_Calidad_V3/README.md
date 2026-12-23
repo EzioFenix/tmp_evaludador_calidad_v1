@@ -1,0 +1,41 @@
+# Revisor de escaneos V3
+
+Versión rápida y sencilla: revisa **sólo la primera hoja** y entrega **un puntaje** (1 a 100), un color y
+**una frase** con las dos cosas que más pesan, sin lenguaje técnico.
+
+| Color | Puntaje | Qué hacer |
+|---|---|---|
+| 🟢 verde | 80 o más | Se lee |
+| 🟡 amarillo | 51 a 79 | Posible lectura: revísalo |
+| 🔴 rojo | 50 o menos | Vuelve a escanearlo |
+
+## Uso
+
+macOS / Linux: `./setup.sh` y luego `./run.sh`. Windows: `.\setup.ps1` y luego `.\run.ps1`.
+Abre `http://127.0.0.1:8001` (el mismo puerto que V2: corre una a la vez o cambia `CALIDAD_PUERTO`).
+
+El `.venv` es uno solo, en la raíz del repositorio. Los modelos del OCR vienen en `backend/modelos/`.
+
+Por consola, con el Python del `.venv` y desde `backend/`:
+
+```
+python evaluar.py carpeta_o_archivo
+ 72  amarillo  contrato.pdf: Tiene brillos que tapan el texto.
+```
+
+Si la hoja viene de lado o de cabeza se detecta, se endereza antes de medir y se avisa sin quitar puntos.
+El OCR lee en dos pasos: 9 líneas y, sólo si hay duda, otras 9.
+
+La hoja se califica **limpia**: el texto (OCR) que repite lo que ya está en la imagen se quita antes de
+medir, y la frase avisa "Tiene texto encimado" sin restar puntos. Si la mayor parte del texto está sobre papel en blanco,
+no es un duplicado y sí cuenta, igual que los formularios y las anotaciones sí cuentan. Una capa invisible (PDF buscable) no se menciona.
+
+Acepta PDF e imágenes. Word y Excel se rechazan porque no son escaneos.
+
+## Cambios frente a V2
+
+- Sólo la primera hoja (en un TIFF, el primer cuadro); no hay límite de páginas.
+- Sin cajas, modo prueba, miniaturas, CSV ni procesos en paralelo.
+- El OCR lee hasta 18 líneas a 150 ppp (V2: 24 a 200).
+- Detecta hojas volteadas (90°, 180° y 270°).
+- La fórmula del puntaje y los pesos son los de V2. Escala configurable en `.env` (ver `.env.example`).

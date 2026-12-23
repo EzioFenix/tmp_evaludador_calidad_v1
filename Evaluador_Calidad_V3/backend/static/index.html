@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisor de escaneos</title>
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<main>
+  <h1>Revisor de escaneos</h1>
+  <label id="zona" for="entrada" tabindex="0">
+    <strong>Suelta aquí tus archivos</strong>
+    <span>PDF o imágenes · se revisa sólo la primera hoja</span>
+    <input id="entrada" type="file" multiple hidden accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,.webp,.bmp,.gif">
+  </label>
+  <ul id="lista"></ul>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

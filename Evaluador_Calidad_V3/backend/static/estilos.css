@@ -1,0 +1,14 @@
+:root { color-scheme: light dark; --borde: #8884; }
+body { font: 16px/1.4 system-ui, sans-serif; margin: 0; }
+main { max-width: 720px; margin: 0 auto; padding: 24px 16px; }
+#zona { display: grid; gap: 4px; text-align: center; padding: 36px 16px; border: 2px dashed var(--borde); border-radius: 12px; cursor: pointer; }
+#zona.encima { border-color: #3b82f6; }
+#zona span, small { opacity: .65; }
+ul { list-style: none; padding: 0; }
+li { display: flex; gap: 16px; align-items: center; margin-top: 8px; padding: 12px 16px; border: 1px solid var(--borde); border-left: 8px solid #888; border-radius: 8px; }
+li b { font-size: 32px; min-width: 2.2em; text-align: right; }
+li div { display: grid; min-width: 0; }
+li small { overflow-wrap: anywhere; }
+li.verde { border-left-color: #16a34a; } li.verde b { color: #16a34a; }
+li.amarillo { border-left-color: #d97706; } li.amarillo b { color: #d97706; }
+li.rojo { border-left-color: #dc2626; } li.rojo b { color: #dc2626; }
