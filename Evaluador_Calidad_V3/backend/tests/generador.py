@@ -132,7 +132,8 @@ def con_texto(pdf: bytes, texto: str = "CAPA DE OCR " * 4, visible: bool = True,
     """Agrega una capa de texto encima de la primera pagina, como hace un programa de OCR."""
     doc = pdfium.PdfDocument(pdf)
     pag = doc[0]
-    cadena = ctypes.cast((texto + "\0").encode("utf-16-le"), ctypes.POINTER(ctypes.c_ushort))
+    datos = (texto + "\0").encode("utf-16-le")
+    cadena = (ctypes.c_ushort * (len(datos) // 2)).from_buffer_copy(datos)  # vive mientras se usa
     for i in range(lineas):
         objeto = pdfium_c.FPDFPageObj_NewTextObj(doc.raw, b"Helvetica", 14)
         pdfium_c.FPDFText_SetText(objeto, cadena)
