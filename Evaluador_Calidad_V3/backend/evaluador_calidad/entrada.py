@@ -14,7 +14,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from .config import Config
 
 FORMATOS_IMAGEN = {"PNG", "JPEG", "TIFF", "WEBP", "BMP", "GIF", "MPO"}
-ENCIMADO_MINIMO = 0.03   # fraccion de la hoja bajo texto repetido; un pie o un sello no llegan
+ENCIMADO_MINIMO = 0.005  # fraccion de la hoja bajo texto repetido: con medio renglon doble ya se nota
 COBERTURA_ENTERA = 0.8   # con una imagen asi de grande, ella sola es el escaneo
 _candado = threading.Lock()  # PDFium no admite llamadas simultaneas
 BITONALES = ("CCITTFaxDecode", "JBIG2Decode")
@@ -179,14 +179,12 @@ def _primera_pagina(pag: pdfium.PdfPage, cfg: Config) -> Hoja:
         debajo = _solo_imagen(pag, imagen, vista.shape) if entera else _sin_texto(pag, textos, dibujar)
         papel = float(np.median(debajo))
         propios = [o for o in textos if _sobre_blanco(pag, o, debajo, papel)]
-        if len(propios) > len(textos) / 2:
-            # Casi todo el texto esta en lo blanco (datos de un formulario): es contenido, se ve.
-            limpia = vista
-        else:
-            limpia = debajo
-            repetidos = [o for o in textos if o not in propios and
-                         pdfium_c.FPDFTextObj_GetTextRenderMode(o.raw) != pdfium_c.FPDF_TEXTRENDERMODE_INVISIBLE]
-            encimado = _area(pag, repetidos, vista.shape) > ENCIMADO_MINIMO
+        # Casi todo el texto en lo blanco (datos de un formulario) es contenido y se ve; si no, se quita.
+        limpia = vista if len(propios) > len(textos) / 2 else debajo
+        # El resto cae encima de lo que ya esta en la imagen: en un visor se ve doble, en los dos casos.
+        repetidos = [o for o in textos if o not in propios and
+                     pdfium_c.FPDFTextObj_GetTextRenderMode(o.raw) != pdfium_c.FPDF_TEXTRENDERMODE_INVISIBLE]
+        encimado = _area(pag, repetidos, vista.shape) > ENCIMADO_MINIMO
     hoja = _escaneo(limpia, dpi, un_bit, dibujar, objetivo)
     hoja.encimado = encimado
     return hoja

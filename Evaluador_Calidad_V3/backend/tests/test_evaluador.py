@@ -13,6 +13,7 @@ from app.main import app
 from evaluador_calidad import Config, DocumentoInvalido, entrada, evaluar
 
 BASE = g.hoja(300)
+DOBLE = "Se ve doble por el texto encimado."
 
 
 def revisar(imagen, dpi=300, **opciones):
@@ -70,15 +71,15 @@ def test_imagen_suelta_y_tiff_de_varias_hojas():
 
 
 @pytest.mark.parametrize("capa", [g.con_texto, g.con_texto_anidado])
-def test_texto_duplicado_se_quita_antes_de_calificar_y_se_avisa(capa):
+def test_texto_duplicado_nunca_sale_en_verde(capa):
     r = evaluar(capa(g.pdf_de_imagenes([BASE], 300)))
-    assert (r["puntaje"], r["texto"]) == (100, "Tiene texto encimado.")
+    assert (r["puntaje"], r["semaforo"], r["texto"]) == (79, "amarillo", DOBLE)
 
 
 def test_escaneo_en_blanco_y_negro_con_y_sin_texto_encimado():
     pdf = g.pdf_de_imagenes([g.binarizar(BASE)], 300, bitonal=True)  # sin binarizar, Pillow mete puntitos
     assert evaluar(pdf)["puntaje"] == 100
-    assert evaluar(g.con_texto(pdf))["puntaje"] == 100
+    assert evaluar(g.con_texto(pdf))["puntaje"] == 79
 
 
 def test_el_texto_sobre_papel_en_blanco_si_cuenta():
@@ -87,6 +88,17 @@ def test_el_texto_sobre_papel_en_blanco_si_cuenta():
     antes, despues = (entrada.primera_hoja(p, Config()).gris for p in (pdf, con))
     mitad = antes.shape[0] // 3
     assert (despues[mitad:] < 100).sum() > (antes[mitad:] < 100).sum() + 500
+
+
+@pytest.mark.parametrize("renglones, datos", [(3, 0), (10, 14)])  # pocos renglones; formulario lleno
+def test_pocos_renglones_dobles_tambien_se_avisan(renglones, datos):
+    pdf = g.pdf_de_imagenes([g.hoja(300, 10)], 300)
+    for i in range(renglones):  # justo encima de cada renglon escaneado
+        pdf = g.con_texto(pdf, (g.FRASES * 2)[(i * 7) % 60:][:95], lineas=1, tamano=10.5, x=73, y=711 - i * 15.84)
+    for i in range(datos):      # en papel en blanco
+        pdf = g.con_texto(pdf, "Dato 12345", lineas=1, x=100, y=400 - i * 22)
+    r = evaluar(pdf)
+    assert (r["semaforo"], r["texto"]) == ("amarillo", DOBLE)
 
 
 def test_las_anotaciones_tambien_se_ven():

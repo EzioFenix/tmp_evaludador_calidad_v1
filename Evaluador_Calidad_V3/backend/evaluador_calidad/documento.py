@@ -17,6 +17,8 @@ def evaluar(datos: bytes, nombre: str = "", cfg: Config | None = None) -> dict:
     puntos, estado, semaforo = medida["puntaje"], "na", None
     if puntos is not None:
         puntos = round(puntos)  # se decide con el mismo numero que se muestra
+        if hoja.encimado:       # en un visor se ve doble: nunca llega a verde
+            puntos = min(puntos, round(cfg.umbral_ok) - 1)
         estado = puntaje.estado(puntos, cfg.umbral_ok, cfg.umbral_aviso)
         semaforo = puntaje.SEMAFORO[estado][0]
     return {"archivo": nombre, "puntaje": puntos, "estado": estado, "semaforo": semaforo,

@@ -26,9 +26,10 @@ python evaluar.py carpeta_o_archivo
 Si la hoja viene de lado o de cabeza se detecta, se endereza antes de medir y se avisa sin quitar puntos.
 El OCR lee en dos pasos: 9 líneas y, sólo si hay duda, otras 9.
 
-La hoja se califica **limpia**: el texto (OCR) que repite lo que ya está en la imagen se quita antes de
-medir, y la frase avisa "Tiene texto encimado" sin restar puntos. Si la mayor parte del texto está sobre papel en blanco,
-no es un duplicado y sí cuenta, igual que los formularios y las anotaciones sí cuentan. Una capa invisible (PDF buscable) no se menciona.
+La hoja se mide **limpia**: el texto (OCR) que repite lo que ya está en la imagen se quita antes de
+medir. Pero en un visor ese PDF se ve doble, así que **nunca sale en verde** (máximo 79) y la frase lo dice.
+El texto sobre papel en blanco, los formularios y las anotaciones son contenido y sí cuentan. Una capa
+invisible (PDF buscable) no se menciona.
 
 Acepta PDF e imágenes. Word y Excel se rechazan porque no son escaneos.
 

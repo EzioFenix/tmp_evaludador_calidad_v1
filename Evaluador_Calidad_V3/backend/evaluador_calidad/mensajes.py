@@ -38,8 +38,8 @@ def resumen(hoja: dict, estado: str) -> str:
                    key=lambda c: (c not in SOBRE_LA_LECTURA,
                                   0 if c in SOBRE_LA_LECTURA else -_costo(FRASES[c][1], hoja)))
     frases = [FRASES[c][0] for c in orden[:2]]
-    if hoja.get("encimado"):  # no quita puntos, pero siempre se dice
-        frases = ["tiene texto encimado"] + frases[:1]
+    if hoja.get("encimado"):  # topa el puntaje (ver documento.py) y siempre se dice
+        frases = ["se ve doble por el texto encimado"] + frases[:1]
     if hoja.get("giro"):  # ya se enderezo y no quita puntos; se avisa si queda lugar
         if not frases:
             return "Está volteada, pero se lee bien." if estado == "ok" else "Está volteada."

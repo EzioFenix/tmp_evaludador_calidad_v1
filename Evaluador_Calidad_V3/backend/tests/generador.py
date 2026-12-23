@@ -128,18 +128,19 @@ def pdf_digital(texto: str = "Contrato de prueba") -> bytes:
         len(objetos) + 1, xref)
 
 
-def con_texto(pdf: bytes, texto: str = "CAPA DE OCR " * 4, visible: bool = True, lineas: int = 30) -> bytes:
+def con_texto(pdf: bytes, texto: str = "CAPA DE OCR " * 4, visible: bool = True, lineas: int = 30,
+              tamano: float = 14, x: float = 40, y: float = 750) -> bytes:
     """Agrega una capa de texto encima de la primera pagina, como hace un programa de OCR."""
     doc = pdfium.PdfDocument(pdf)
     pag = doc[0]
     datos = (texto + "\0").encode("utf-16-le")
     cadena = (ctypes.c_ushort * (len(datos) // 2)).from_buffer_copy(datos)  # vive mientras se usa
     for i in range(lineas):
-        objeto = pdfium_c.FPDFPageObj_NewTextObj(doc.raw, b"Helvetica", 14)
+        objeto = pdfium_c.FPDFPageObj_NewTextObj(doc.raw, b"Helvetica", tamano)
         pdfium_c.FPDFText_SetText(objeto, cadena)
         pdfium_c.FPDFTextObj_SetTextRenderMode(
             objeto, pdfium_c.FPDF_TEXTRENDERMODE_FILL if visible else pdfium_c.FPDF_TEXTRENDERMODE_INVISIBLE)
-        pdfium_c.FPDFPageObj_Transform(objeto, 1, 0, 0, 1, 40, 750 - 24 * i)
+        pdfium_c.FPDFPageObj_Transform(objeto, 1, 0, 0, 1, x, y - 24 * i)
         pdfium_c.FPDFPage_InsertObject(pag.raw, objeto)
     pag.gen_content()
     salida = io.BytesIO()
