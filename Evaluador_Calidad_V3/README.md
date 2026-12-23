@@ -31,6 +31,9 @@ medir. Pero en un visor ese PDF se ve doble, así que **nunca sale en verde** (m
 El texto sobre papel en blanco, los formularios y las anotaciones son contenido y sí cuentan. Una capa
 invisible (PDF buscable) no se menciona.
 
+**Ver** (en cada PDF de la lista) muestra el original junto a la hoja sin texto doble, con la casilla
+"Quitar texto doble" activada y varios métodos para compararlos. No cambia el puntaje ni el archivo.
+
 Acepta PDF e imágenes. Word y Excel se rechazan porque no son escaneos.
 
 ## Cambios frente a V2

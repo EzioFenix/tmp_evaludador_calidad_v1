@@ -12,3 +12,9 @@ li small { overflow-wrap: anywhere; }
 li.verde { border-left-color: #16a34a; } li.verde b { color: #16a34a; }
 li.amarillo { border-left-color: #d97706; } li.amarillo b { color: #d97706; }
 li.rojo { border-left-color: #dc2626; } li.rojo b { color: #dc2626; }
+li button { margin-left: auto; padding: 6px 14px; cursor: pointer; }
+body.viendo main { max-width: 1400px; }
+#controles { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+#hojas { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; }
+#hojas figure { margin: 0; }
+#hojas iframe { width: 100%; height: 80vh; border: 1px solid var(--borde); border-radius: 8px; }

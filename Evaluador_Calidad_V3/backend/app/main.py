@@ -2,10 +2,10 @@
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException, UploadFile
+from fastapi import FastAPI, HTTPException, Response, UploadFile
 from fastapi.staticfiles import StaticFiles
 
-from evaluador_calidad import Config, DocumentoInvalido, __version__, evaluar, ocr
+from evaluador_calidad import Config, DocumentoInvalido, __version__, evaluar, ocr, vistas
 
 from . import config
 
@@ -49,6 +49,22 @@ def evaluar_archivo(archivo: UploadFile) -> dict:
     except Exception as error:
         logging.exception("Fallo al evaluar")
         raise HTTPException(500, "No se pudo revisar el archivo.") from error
+
+
+@app.post("/api/vista")
+def vista_archivo(archivo: UploadFile, modo: str = "auto") -> Response:
+    """La primera hoja sin el texto doble, para verla. No guarda nada."""
+    limite = Config().max_mb * 1024 * 1024
+    datos = archivo.file.read(limite + 1)
+    if len(datos) > limite:
+        raise HTTPException(413, f"El archivo supera {Config().max_mb} MB.")
+    try:
+        return Response(vistas.vista(datos, modo), media_type="application/pdf")
+    except DocumentoInvalido as error:
+        raise HTTPException(422, str(error)) from error
+    except Exception as error:
+        logging.exception("Fallo al preparar la vista")
+        raise HTTPException(500, "No se pudo preparar la vista.") from error
 
 
 # Va al final para que "/" no tape las rutas /api.

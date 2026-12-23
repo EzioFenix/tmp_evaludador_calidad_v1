@@ -10,7 +10,7 @@ from PIL import Image
 
 import generador as g
 from app.main import app
-from evaluador_calidad import Config, DocumentoInvalido, entrada, evaluar
+from evaluador_calidad import Config, DocumentoInvalido, entrada, evaluar, vistas
 
 BASE = g.hoja(300)
 DOBLE = "Se ve doble por el texto encimado."
@@ -142,3 +142,13 @@ def test_api():
         assert set(r.json()) == {"archivo", "puntaje", "estado", "semaforo", "texto", "milisegundos"}
         assert cliente.post("/api/evaluar", files={"archivo": ("a.pdf", b"hola")}).status_code == 422
         assert cliente.get("/").headers["cache-control"] == "no-cache"
+
+
+@pytest.mark.parametrize("capa", [g.con_texto, g.con_texto_anidado])
+@pytest.mark.parametrize("modo", ["auto", "texto", "todo", "imagen"])
+def test_las_vistas_quitan_el_texto_doble(capa, modo):
+    pdf = g.pdf_de_imagenes([BASE], 300)
+    limpio = vistas.vista(capa(pdf), modo)
+    antes, despues = (entrada.primera_hoja(p, Config()) for p in (pdf, limpio))
+    assert not despues.encimado
+    assert np.abs(antes.gris.astype(int) - despues.gris).mean() < 3

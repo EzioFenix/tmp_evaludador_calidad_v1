@@ -19,6 +19,12 @@ function agregar(archivos) {
     const detalle = crear("div", "", "");
     detalle.append(crear("small", "", archivo.name), texto);
     fila.append(numero, detalle);
+    if (/\.pdf$/i.test(archivo.name)) {
+      const ver = crear("button", "", "Ver");
+      ver.type = "button";
+      ver.addEventListener("click", () => abrir(archivo));
+      fila.append(ver);
+    }
     lista.append(fila);
     cola.push({ archivo, fila, numero, texto });
   }
@@ -57,3 +63,51 @@ for (const tipo of ["dragenter", "dragover", "dragleave", "drop"]) {
   });
 }
 zona.addEventListener("drop", (e) => agregar(e.dataTransfer.files));
+
+const visor = document.querySelector("#visor");
+const quitar = document.querySelector("#quitar");
+const modo = document.querySelector("#modo");
+const aviso = document.querySelector("#aviso");
+const original = document.querySelector("#original");
+const limpia = document.querySelector("#limpia");
+let visto = null;
+let pedido = 0;
+
+function mostrar(marco, blob) {
+  if (marco.src.startsWith("blob:")) URL.revokeObjectURL(marco.src);
+  marco.src = blob ? URL.createObjectURL(blob) : "about:blank";
+}
+
+function abrir(archivo) {
+  visto = archivo;
+  visor.hidden = false;
+  document.body.classList.add("viendo");
+  mostrar(original, new Blob([archivo], { type: "application/pdf" }));
+  limpiar();
+  visor.scrollIntoView({ behavior: "smooth" });
+}
+
+async function limpiar() {
+  const turno = ++pedido;
+  modo.disabled = !quitar.checked;
+  document.querySelector("#titulo").textContent = quitar.checked ? "Sin texto doble" : "Sin cambios";
+  aviso.textContent = "";
+  if (!quitar.checked) return mostrar(limpia, new Blob([visto], { type: "application/pdf" }));
+  mostrar(limpia, null);
+  aviso.textContent = "Preparando la vista…";
+  const cuerpo = new FormData();
+  cuerpo.append("archivo", visto);
+  try {
+    const respuesta = await fetch(`/api/vista?modo=${modo.value}`, { method: "POST", body: cuerpo });
+    if (!respuesta.ok) throw new Error((await respuesta.json()).detail);
+    const blob = await respuesta.blob();
+    if (turno !== pedido) return;  // ya se pidió otra
+    mostrar(limpia, blob);
+    aviso.textContent = "";
+  } catch (error) {
+    if (turno === pedido) aviso.textContent = error.message || "No se pudo preparar la vista.";
+  }
+}
+
+quitar.addEventListener("change", limpiar);
+modo.addEventListener("change", limpiar);
