@@ -75,6 +75,12 @@ def test_texto_duplicado_se_quita_antes_de_calificar_y_se_avisa(capa):
     assert (r["puntaje"], r["texto"]) == (100, "Tiene texto encimado.")
 
 
+def test_escaneo_en_blanco_y_negro_con_y_sin_texto_encimado():
+    pdf = g.pdf_de_imagenes([g.binarizar(BASE)], 300, bitonal=True)  # sin binarizar, Pillow mete puntitos
+    assert evaluar(pdf)["puntaje"] == 100
+    assert evaluar(g.con_texto(pdf))["puntaje"] == 100
+
+
 def test_el_texto_sobre_papel_en_blanco_si_cuenta():
     pdf = g.pdf_de_imagenes([g.hoja(300, 6)], 300)  # solo 6 renglones arriba; abajo, papel en blanco
     con = g.con_texto(pdf, lineas=12)               # los renglones de abajo de la capa caen en lo blanco
