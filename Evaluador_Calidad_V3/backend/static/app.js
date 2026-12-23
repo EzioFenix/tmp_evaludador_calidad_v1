@@ -2,6 +2,7 @@ const zona = document.querySelector("#zona");
 const entrada = document.querySelector("#entrada");
 const lista = document.querySelector("#lista");
 const cola = [];
+let visto = null;
 let ocupado = false;
 
 function crear(etiqueta, clase, texto) {
@@ -24,6 +25,7 @@ function agregar(archivos) {
       ver.type = "button";
       ver.addEventListener("click", () => abrir(archivo));
       fila.append(ver);
+      if (!visto) abrir(archivo);  // el primer PDF se muestra solo
     }
     lista.append(fila);
     cola.push({ archivo, fila, numero, texto });
@@ -65,12 +67,12 @@ for (const tipo of ["dragenter", "dragover", "dragleave", "drop"]) {
 zona.addEventListener("drop", (e) => agregar(e.dataTransfer.files));
 
 const visor = document.querySelector("#visor");
+const hojas = document.querySelector("#hojas");
+const filtros = document.querySelector("#filtros");
 const quitar = document.querySelector("#quitar");
-const modo = document.querySelector("#modo");
 const aviso = document.querySelector("#aviso");
 const original = document.querySelector("#original");
 const limpia = document.querySelector("#limpia");
-let visto = null;
 let pedido = 0;
 
 function mostrar(marco, blob) {
@@ -80,7 +82,7 @@ function mostrar(marco, blob) {
 
 function abrir(archivo) {
   visto = archivo;
-  visor.hidden = false;
+  hojas.hidden = false;
   document.body.classList.add("viendo");
   mostrar(original, new Blob([archivo], { type: "application/pdf" }));
   limpiar();
@@ -89,7 +91,11 @@ function abrir(archivo) {
 
 async function limpiar() {
   const turno = ++pedido;
-  modo.disabled = !quitar.checked;
+  filtros.disabled = !quitar.checked;
+  if (!visto) {
+    aviso.textContent = "Sube un PDF arriba para comparar.";
+    return;
+  }
   document.querySelector("#titulo").textContent = quitar.checked ? "Sin texto doble" : "Sin cambios";
   aviso.textContent = "";
   if (!quitar.checked) return mostrar(limpia, new Blob([visto], { type: "application/pdf" }));
@@ -98,7 +104,7 @@ async function limpiar() {
   const cuerpo = new FormData();
   cuerpo.append("archivo", visto);
   try {
-    const respuesta = await fetch(`/api/vista?modo=${modo.value}`, { method: "POST", body: cuerpo });
+    const respuesta = await fetch(`/api/vista?modo=${filtros.querySelector(":checked").value}`, { method: "POST", body: cuerpo });
     if (!respuesta.ok) throw new Error((await respuesta.json()).detail);
     const blob = await respuesta.blob();
     if (turno !== pedido) return;  // ya se pidió otra
@@ -110,4 +116,5 @@ async function limpiar() {
 }
 
 quitar.addEventListener("change", limpiar);
-modo.addEventListener("change", limpiar);
+filtros.addEventListener("change", limpiar);
+limpiar();

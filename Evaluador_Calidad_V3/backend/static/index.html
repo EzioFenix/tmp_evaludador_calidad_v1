@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Revisor de escaneos</title>
-<link rel="stylesheet" href="estilos.css">
+<link rel="stylesheet" href="estilos.css?v=2">
 </head>
 <body>
 <main>
@@ -15,26 +15,24 @@
     <input id="entrada" type="file" multiple hidden accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,.webp,.bmp,.gif">
   </label>
   <ul id="lista"></ul>
-  <section id="visor" hidden>
-    <p id="controles">
-      <label><input id="quitar" type="checkbox" checked> Quitar texto doble</label>
-      <label>Método
-        <select id="modo">
-          <option value="auto">Automático: quita solo lo repetido</option>
-          <option value="texto">Quita todo el texto</option>
-          <option value="campos">Quita campos y cuadros de texto</option>
-          <option value="todo">Quita texto, campos y cuadros</option>
-          <option value="imagen">Automático y convertido a imagen</option>
-        </select>
-      </label>
-    </p>
+  <section id="visor">
+    <h2>Filtros para quitar el doble texto</h2>
+    <p><label><input id="quitar" type="checkbox" checked> <strong>Activar filtros</strong></label></p>
+    <fieldset id="filtros">
+      <legend>Variaciones</legend>
+      <label><input type="radio" name="modo" value="auto" checked> 1. Automático: quita solo lo repetido</label>
+      <label><input type="radio" name="modo" value="texto"> 2. Quita todo el texto</label>
+      <label><input type="radio" name="modo" value="campos"> 3. Quita campos y cuadros de texto</label>
+      <label><input type="radio" name="modo" value="todo"> 4. Quita texto, campos y cuadros</label>
+      <label><input type="radio" name="modo" value="imagen"> 5. Automático y convertido a imagen</label>
+    </fieldset>
     <p id="aviso"></p>
-    <div id="hojas">
+    <div id="hojas" hidden>
       <figure><figcaption>Original</figcaption><iframe id="original" title="Original"></iframe></figure>
       <figure><figcaption id="titulo">Sin texto doble</figcaption><iframe id="limpia" title="Sin texto doble"></iframe></figure>
     </div>
   </section>
 </main>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
